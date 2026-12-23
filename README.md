@@ -1,25 +1,31 @@
-# Программа для ведения домашней бухгалтерии и планирования семейного бюджета
+# Home Accounting
 
-Исторический C++ desktop-проект для домашней бухгалтерии. Исходники и тесты находятся в `Development/`, проектная документация — в `Documentation/`.
+A Windows desktop application for tracking household finances across multiple currencies. Each account keeps its own currency. A shared base currency makes balances and transactions comparable across accounts.
 
-[Сборка, зависимости и известные ограничения](BUILDING.md). Текущая конфигурация сборки требует проверки и обновления для современных инструментов; подробности приведены в инструкции.
+[Build instructions](BUILDING.md) · [Source code](Development/) · [Tests](Development/test/) · [Database schema](Documentation/Data%20schema.png) · [UI design](Documentation/UI%20Development.pdf)
 
-Базовый функционал:
-- поддержка главной валюты;
-- поддержка создания счетов в разных валютах с различными полями в транзакции (счет, сумма, категория, теги, дата, время, место транзакции, сумма скидки, количество единиц продукции, примечание);
-- поддержка расчета баланса каждого счета в главное валюте;
-- поддержка расчета транзакций в главное валюте;
-- поддержка трансфера между счетами с предлагаемой корректировкой курса валюты;
-- поддержка статистики по платежам и приходам (средняя транзакция, статистика по дням, статистика по будням, статистика по выходным, статистика по месяцам);
-- поддержка категорий платежей и приходов (одноуровневая);
-- поддержка тегов платежей и приходов;
+## Project status
 
-Планируемый функционал:
-- поддержка долгов;
-- поддержка загрузки курсов валют из сети Интернет (по-умолчанию, пользовательский ввод ссылки);
-- поддержка бюджетирования;
-- поддержка пользователей (возможность добавления каждым пользователем своих счетов, поддержка видимости и невидимости счетов);
-- поддержка кредитов (простой кредит, кредит с детализацией транзакций, кредит с досрочным погашением с уменьшением срока или выплаты, кредит с нерегулярными выплатами);
-- поддержка банковских вкладов;
-- поддержка категорий платежей и приходов (минимум двухуровневая, желательно без учета уровней);
-- поддержка планируемых платежей;
+This is a historical C++ project built around FLTK and SQLite. The original CMake configuration targets MSVC. A build with current tools has yet to be verified. See the [build notes](BUILDING.md) for the known configuration issues and dependencies.
+
+## Core features
+
+- Record income and expenses with an account, amount, category, tags, date, time, location, discount, quantity and notes.
+- View account balances and transaction amounts in the base currency.
+- Transfer money between accounts and adjust the proposed exchange rate.
+- Compare average transaction amounts and review income and expenses by day, weekday, weekend or month.
+- Organize transactions with single-level categories and tags.
+
+## Code and design
+
+| Area | Where to start |
+| --- | --- |
+| Application startup | [main.cpp](Development/main.cpp) creates the finance repository and main window. |
+| Domain and storage | [Models](Development/include/0_Models/) represent financial records. [Data access](Development/include/1_DataAccess/) handles persistence. |
+| Application logic and interface | [Business logic](Development/include/2_BusinessLogic/) and [GUI](Development/include/3_GUI/) |
+| Testing | [GoogleTest sources](Development/test/) include account, currency, category, payee and tag tests. |
+| Design documents | [Application architecture](Documentation/Application%20architecture.txt), [database schema](Documentation/Data%20schema.png) and [UI design](Documentation/UI%20Development.pdf) |
+
+## Ideas from the original roadmap
+
+The original plan included budgets, scheduled payments, automatic exchange-rate downloads, nested categories and per-user account visibility. It also covered debts, bank deposits and loans with transaction details, early repayments, shorter terms, reduced instalments or irregular payments. These items describe planned work.
