@@ -29,3 +29,9 @@ This is a historical C++ project built around FLTK and SQLite. The original CMak
 ## Ideas from the original roadmap
 
 The original plan included budgets, scheduled payments, automatic exchange-rate downloads, nested categories and per-user account visibility. It also covered debts, bank deposits and loans with transaction details, early repayments, shorter terms, reduced instalments or irregular payments. These items describe planned work.
+
+## License
+
+Aliaksei Ivanou's original application code, tests and build scripts are available under the [MIT License](LICENSE), including for commercial use. Keep the copyright and permission notices with copies or substantial portions of the software.
+
+See [license scope and third-party notices](THIRD_PARTY_NOTICES.md) for the covered paths, bundled libraries, submodules and exclusions. Third-party components retain their own terms.
