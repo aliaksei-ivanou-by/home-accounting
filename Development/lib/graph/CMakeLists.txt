@@ -8,4 +8,4 @@ add_library(graph STATIC
   Window.cpp Window.h
   )
 
-target_link_libraries(graph PUBLIC project_headers fltk)
+target_link_libraries(graph PUBLIC project_headers fltk::images)

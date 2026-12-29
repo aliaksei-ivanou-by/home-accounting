@@ -1,7 +1,7 @@
 #ifndef HOMEBOOKKEEPING_1DATAACCESS_DATABASEMANAGER_H_
 #define HOMEBOOKKEEPING_1DATAACCESS_DATABASEMANAGER_H_
 
-#include "lib/sqlite/sqlite3.h"
+#include <sqlite3.h>
 
 #include <memory>
 #include <string>
