@@ -1,0 +1,22 @@
+name: Build and test
+
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [Debug, Release]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - run: cmake -S Development -B build -A x64 -T host=x64
+      - run: cmake --build build --config ${{ matrix.config }} --parallel 2
+      - run: ctest --test-dir build -C ${{ matrix.config }} --parallel 2 --output-on-failure --no-tests=error
