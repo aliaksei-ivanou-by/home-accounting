@@ -82,3 +82,17 @@ TEST(AccountTest, TestAddAccountAndRemove)
   //  Assert
   EXPECT_EQ(repository_model_not_is_in_table, false);
 }
+
+TEST(AccountTest, QuotedNamesAndPreciseAmounts)
+{
+  repository.ClearTablesInDatabase();
+  repository.AddAccount(Account("O'Brien", 12.12345678, Currency("L'euro", "E'R")));
+  ASSERT_TRUE(std::get<0>(repository.FindAccount("O'Brien")));
+  EXPECT_DOUBLE_EQ(repository.GetAccountAmount("O'Brien"), 12.12345678);
+  repository.SetAccountName("O'Brien", "Family's savings");
+  repository.SetAccountAmount("Family's savings", 0.00000025);
+  EXPECT_DOUBLE_EQ(repository.GetAccountAmount("Family's savings"), 0.00000025);
+  EXPECT_EQ(repository.GetCurrencyCode("L'euro"), "E'R");
+  repository.SetCurrencyCode("L'euro", "E'U");
+  EXPECT_EQ(repository.GetCurrencyCode("L'euro"), "E'U");
+}

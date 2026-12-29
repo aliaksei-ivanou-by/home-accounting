@@ -17,39 +17,18 @@ void TagDatabase::ClearTableTagsInDatabase()
 
 void TagDatabase::InsertTagToTableTagsInDatabase(Tag&& model)
 {
-  int counter_start = 1;
   bool model_in_database;
   int model_id;
   int model_counter;
   std::tie(model_in_database, model_id, std::ignore, model_counter) = FindTagInTableTagsInDatabase(model.GetName());
   if (model_in_database)
   {
-    std::string sql_request = std::string("UPDATE Tags SET counter = ") + std::to_string(model_counter + 1) +
-      " WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Append counter for tag in table 'Tags' in database";
-    }
+    database_manager_->Execute("UPDATE Tags SET counter = counter + 1 WHERE id = ?", model_id);
     return;
   }
   else
   {
-    std::string sql_request = std::string("INSERT INTO Tags VALUES(null, '") +
-      model.GetName() + "', " + std::to_string(counter_start) + ");";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Insert tag to table 'Tags' in database";
-    }
+    database_manager_->Execute("INSERT INTO Tags(name, counter) VALUES(?, 1)", model.GetName());
     return;
   }
 }
@@ -64,7 +43,7 @@ void TagDatabase::InsertTagsToTableTagsInDatabase(TagRepository&& repository)
 
 std::tuple<bool, int, Tag, int> TagDatabase::FindTagInTableTagsInDatabase(const std::string& model_name)
 {
-  auto statement = database_manager_->Prepare("SELECT * FROM Tags");
+  auto statement = database_manager_->Query("SELECT * FROM Tags WHERE name = ?", model_name);
   while (database_manager_->Next(statement.get()))
   {
     int model_id = (sqlite3_column_int(statement.get(), 0));
@@ -90,17 +69,7 @@ void TagDatabase::SetTagName(const std::string& model_name, const std::string& n
   std::tie(model_is_in_table, model_id, model, model_counter) = FindTagInTableTagsInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Tags SET name = '") + name +
-      "' WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set name (old name - '" << model_name << "') of tag '" << name << "' in table 'Tags' in database";
-    }
+    database_manager_->Execute("UPDATE Tags SET name = ? WHERE id = ?", name, model_id);
   }
 }
 
@@ -123,16 +92,6 @@ void TagDatabase::RemoveTagFromTableTagsInDatabase(const std::string& tag_name)
   std::tie(tag_is_in_table, tag_id, std::ignore, std::ignore) = FindTagInTableTagsInDatabase(tag_name);
   if (tag_is_in_table)
   {
-    const std::string sql_request = std::string("DELETE FROM Tags WHERE id = ") +
-      std::to_string(tag_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Remove row Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Remove tag '" << tag_name << "' from table 'Tags' in database";
-    }
+    database_manager_->Execute("DELETE FROM Tags WHERE id = ?", tag_id);
   }
 }

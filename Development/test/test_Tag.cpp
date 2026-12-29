@@ -82,3 +82,15 @@ TEST(TagTest, TestAddTagAndRemove)
   //  Assert
   EXPECT_EQ(repository_model_not_is_in_table, false);
 }
+
+TEST(TagTest, QuotedNamesAndCounters)
+{
+  repository.ClearTablesInDatabase();
+  repository.AddTag(Tag("Kid's meals"));
+  repository.AddTag(Tag("Kid's meals"));
+  EXPECT_EQ(std::get<3>(repository.FindTag("Kid's meals")), 2);
+  repository.SetTagName("Kid's meals", "Children's meals");
+  EXPECT_TRUE(std::get<0>(repository.FindTag("Children's meals")));
+  repository.RemoveTag("Children's meals");
+  EXPECT_FALSE(std::get<0>(repository.FindTag("Children's meals")));
+}

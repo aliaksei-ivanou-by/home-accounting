@@ -27,7 +27,6 @@ void AccountDatabase::InsertAccountToTableAccountsInDatabase(Account&& model)
     std::tie(model_currency_in_database, model_currency_id, std::ignore) = currency_database_->FindCurrencyInTableCurrenciesInDatabase(model.GetCurrency().GetName());
   }
 
-  int counter_start = 1;
   bool model_in_database;
   int model_id;
   std::tie(model_in_database, model_id, std::ignore) = FindAccountInTableAccountsInDatabase(model.GetName());
@@ -38,19 +37,8 @@ void AccountDatabase::InsertAccountToTableAccountsInDatabase(Account&& model)
   }
   else
   {
-    std::string sql_request = std::string("INSERT INTO Accounts VALUES(null, '") +
-      model.GetName() + "', " +
-      std::to_string(model.GetAmount()) + ", " +
-      std::to_string(model_currency_id) + ");";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Insert account '" << model.GetName() << "' to table 'Accounts' in database";
-    }
+    database_manager_->Execute("INSERT INTO Accounts(name, amount, currency) VALUES(?, ?, ?)",
+                               model.GetName(), model.GetAmount(), model_currency_id);
     return;
   }
 }
@@ -65,7 +53,7 @@ void AccountDatabase::InsertAccountsToTableAccountsInDatabase(AccountRepository&
 
 std::tuple<bool, int, Account> AccountDatabase::FindAccountInTableAccountsInDatabase(const std::string& model_name)
 {
-  auto statement = database_manager_->Prepare("SELECT * FROM Accounts");
+  auto statement = database_manager_->Query("SELECT * FROM Accounts WHERE name = ?", model_name);
   while (database_manager_->Next(statement.get()))
   {
     int model_id = (sqlite3_column_int(statement.get(), 0));
@@ -74,8 +62,7 @@ std::tuple<bool, int, Account> AccountDatabase::FindAccountInTableAccountsInData
     int model_currency = (sqlite3_column_int(statement.get(), 3));
     if (reinterpret_cast<const char*>(model_name_char) == model_name)
     {
-      std::string sql_request = std::string("SELECT * FROM Currencies WHERE id = ") + std::to_string(model_currency) + ";";
-      auto currency_row = database_manager_->Prepare(sql_request.c_str());
+      auto currency_row = database_manager_->Query("SELECT * FROM Currencies WHERE id = ?", model_currency);
       if (!database_manager_->Next(currency_row.get()))
       {
         throw std::runtime_error("Account references a missing currency");
@@ -100,18 +87,7 @@ void AccountDatabase::SetAccountName(const std::string& model_name, const std::s
   std::tie(model_is_in_table, model_id, model) = FindAccountInTableAccountsInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Accounts SET name = '") +
-      name +
-      "' WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set name (old name - '" << model_name << "') of account '" << name << "' in table 'Accounts' in database";
-    }
+    database_manager_->Execute("UPDATE Accounts SET name = ? WHERE id = ?", name, model_id);
   }
 }
 
@@ -123,11 +99,7 @@ void AccountDatabase::SetAccountAmount(const std::string& model_name, const NUM 
   std::tie(model_is_in_table, model_id, model) = FindAccountInTableAccountsInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Accounts SET amount = ") +
-      std::to_string(amount) +
-      " WHERE id = " + std::to_string(model_id) + ";";
-    auto statement = database_manager_->Prepare(sql_request.c_str());
-    database_manager_->Next(statement.get());
+    database_manager_->Execute("UPDATE Accounts SET amount = ? WHERE id = ?", amount, model_id);
   }
 }
 
@@ -148,18 +120,7 @@ void AccountDatabase::SetAccountCurrency(const std::string& model_name, Currency
   std::tie(model_is_in_table, model_id, model) = FindAccountInTableAccountsInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Accounts SET currency = ") +
-      std::to_string(currency_id) +
-      " WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set currency ('" << model.GetCurrency() << "' -> '" << currency << "') of account '" << model_name << "' in table 'Accounts' in database";
-    }
+    database_manager_->Execute("UPDATE Accounts SET currency = ? WHERE id = ?", currency_id, model_id);
   }
 }
 
@@ -207,16 +168,6 @@ void AccountDatabase::RemoveAccountFromTableAccountsInDatabase(const std::string
   std::tie(account_is_in_table, account_id, std::ignore) = FindAccountInTableAccountsInDatabase(account_name);
   if (account_is_in_table)
   {
-    const std::string sql_request = std::string("DELETE FROM Accounts WHERE id = ") +
-      std::to_string(account_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Remove row Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Remove account '" << account_name << "' from table 'Accounts' in database";
-    }
+    database_manager_->Execute("DELETE FROM Accounts WHERE id = ?", account_id);
   }
 }

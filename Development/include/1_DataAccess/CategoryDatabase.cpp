@@ -17,39 +17,18 @@ void CategoryDatabase::ClearTableCategoriesInDatabase()
 
 void CategoryDatabase::InsertCategoryToTableCategoriesInDatabase(Category&& model)
 {
-  int counter_start = 1;
   bool model_in_database;
   int model_id;
   int model_counter;
   std::tie(model_in_database, model_id, std::ignore, model_counter) = FindCategoryInTableCategoriesInDatabase(model.GetName());
   if (model_in_database)
   {
-    std::string sql_request = std::string("UPDATE Categories SET counter = ") + std::to_string(model_counter + 1) +
-      " WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Append counter for category in table 'Categories' in database";
-    }
+    database_manager_->Execute("UPDATE Categories SET counter = counter + 1 WHERE id = ?", model_id);
     return;
   }
   else
   {
-    std::string sql_request = std::string("INSERT INTO Categories VALUES(null, '") +
-      model.GetName() + "', " + std::to_string(counter_start) + ");";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Insert category to table 'Categories' in database";
-    }
+    database_manager_->Execute("INSERT INTO Categories(name, counter) VALUES(?, 1)", model.GetName());
     return;
   }
 }
@@ -64,7 +43,7 @@ void CategoryDatabase::InsertCategoriesToTableCategoriesInDatabase(CategoryRepos
 
 std::tuple<bool, int, Category, int> CategoryDatabase::FindCategoryInTableCategoriesInDatabase(const std::string& model_name)
 {
-  auto statement = database_manager_->Prepare("SELECT * FROM Categories");
+  auto statement = database_manager_->Query("SELECT * FROM Categories WHERE name = ?", model_name);
   while (database_manager_->Next(statement.get()))
   {
     int model_id = (sqlite3_column_int(statement.get(), 0));
@@ -90,18 +69,7 @@ void CategoryDatabase::SetCategoryName(const std::string& model_name, const std:
   std::tie(model_is_in_table, model_id, model, model_counter) = FindCategoryInTableCategoriesInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Categories SET name = '") +
-      name +
-      "' WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set name (old name - '" << model_name << "') of category '" << name << "' in table 'Categories' in database";
-    }
+    database_manager_->Execute("UPDATE Categories SET name = ? WHERE id = ?", name, model_id);
   }
 }
 
@@ -124,16 +92,6 @@ void CategoryDatabase::RemoveCategoryFromTableCategoriesInDatabase(const std::st
   std::tie(category_is_in_table, category_id, std::ignore, std::ignore) = FindCategoryInTableCategoriesInDatabase(category_name);
   if (category_is_in_table)
   {
-    const std::string sql_request = std::string("DELETE FROM Categories WHERE id = ") +
-      std::to_string(category_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Remove row Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Remove category '" << category_name << "' from table 'Categories' in database";
-    }
+    database_manager_->Execute("DELETE FROM Categories WHERE id = ?", category_id);
   }
 }

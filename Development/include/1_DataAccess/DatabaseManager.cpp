@@ -1,8 +1,6 @@
 #include "include/1_DataAccess/DatabaseManager.h"
 
 DatabaseManager::DatabaseManager(const char* database_path):
-  database_error_{ 0 },
-  database_status_{ 0 },
   database_{ nullptr }
 {
   if (sqlite3_open(database_path, &database_) != SQLITE_OK)
@@ -29,32 +27,39 @@ DatabaseManager::~DatabaseManager()
   PLOG_INFO << "Close database";
 }
 
-static int callback(void* count, int argc, char** argv, char** azColName)
+int DatabaseManager::Bind(sqlite3_stmt* stmt, int index, int value)
 {
-  int* c = (int*)count;
-  *c = atoi(argv[0]);
-  return 0;
+  return sqlite3_bind_int(stmt, index, value);
+}
+
+int DatabaseManager::Bind(sqlite3_stmt* stmt, int index, double value)
+{
+  return sqlite3_bind_double(stmt, index, value);
+}
+
+int DatabaseManager::Bind(sqlite3_stmt* stmt, int index, const std::string& value)
+{
+  return sqlite3_bind_text64(stmt, index, value.data(), value.size(), SQLITE_TRANSIENT, SQLITE_UTF8);
+}
+
+// SQLite parameters represent values only. Quote identifiers separately.
+static std::string TableIdentifier(const std::string& table)
+{
+  if (table.empty() || table.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_") != std::string::npos)
+    throw std::invalid_argument("Invalid table name");
+  return "\"" + table + "\"";
 }
 
 int DatabaseManager::SizeOfTable(const std::string& table)
 {
-  int table_rows = 0;
-  if (CheckTableForExistenceInDatabase(table))
-  {
-    const std::string sql_request = "SELECT COUNT(*) FROM " + table;
-    database_status_ = sqlite3_exec(database_, sql_request.c_str(), callback, &table_rows, &database_error_);
-    if (database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Error: " << database_error_;
-    }
-  }
-  return table_rows;
+  if (!CheckTableForExistenceInDatabase(table)) return 0;
+  auto statement = Prepare(("SELECT COUNT(*) FROM " + TableIdentifier(table)).c_str());
+  return Next(statement.get()) ? sqlite3_column_int(statement.get(), 0) : 0;
 }
 
 bool DatabaseManager::CheckTableForExistenceInDatabase(const std::string& table)
 {
-  auto statement = Prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?");
-  sqlite3_bind_text(statement.get(), 1, table.c_str(), -1, SQLITE_TRANSIENT);
+  auto statement = Query("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", table);
   return Next(statement.get());
 }
 
@@ -140,35 +145,16 @@ void DatabaseManager::CreateTableInDatabase(const std::string& table)
         "activity BOOL NOT NULL" + 
         ");";
     }
-    database_status_ = sqlite3_exec(database_, sql_request.c_str(), NULL, NULL, &database_error_);
-    if (database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Error: " << database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Create table '" << table << "' in database";
-    }
+    if (sql_request.empty()) throw std::invalid_argument("Unknown table: " + table);
+    Execute(sql_request.c_str());
   }
 }
 
 void DatabaseManager::ClearTableInDatabase(const std::string& table)
 {
   if (CheckTableForExistenceInDatabase(table))
-  {
-    const std::string sql_request = std::string("DELETE FROM ") + table + ";";
-    database_status_ = sqlite3_exec(database_, sql_request.c_str(), NULL, NULL, &database_error_);
-    if (database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Error: " << database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Clear table '" << table << "' in database";
-    }
-  }
+    Execute(("DELETE FROM " + TableIdentifier(table)).c_str());
 }
-
 
 void DatabaseManager::CreateAllTablesInDatabase()
 {

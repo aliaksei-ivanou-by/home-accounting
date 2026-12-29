@@ -17,39 +17,18 @@ void PayeeDatabase::ClearTablePayeesInDatabase()
 
 void PayeeDatabase::InsertPayeeToTablePayeesInDatabase(Payee&& model)
 {
-  int counter_start = 1;
   bool model_in_database;
   int model_id;
   int model_counter;
   std::tie(model_in_database, model_id, std::ignore, model_counter) = FindPayeeInTablePayeesInDatabase(model.GetName());
   if (model_in_database)
   {
-    std::string sql_request = std::string("UPDATE Payees SET counter = ") + std::to_string(model_counter + 1) +
-      " WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Append counter for payee in table 'Payees' in database";
-    }
+    database_manager_->Execute("UPDATE Payees SET counter = counter + 1 WHERE id = ?", model_id);
     return;
   }
   else
   {
-    std::string sql_request = std::string("INSERT INTO Payees VALUES(null, '") +
-      model.GetName() + "', " + std::to_string(counter_start) + ");";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Insert payee to table 'Payees' in database";
-    }
+    database_manager_->Execute("INSERT INTO Payees(name, counter) VALUES(?, 1)", model.GetName());
     return;
   }
 }
@@ -64,7 +43,7 @@ void PayeeDatabase::InsertPayeesToTablePayeesInDatabase(PayeeRepository&& reposi
 
 std::tuple<bool, int, Payee, int> PayeeDatabase::FindPayeeInTablePayeesInDatabase(const std::string& model_name)
 {
-  auto statement = database_manager_->Prepare("SELECT * FROM Payees");
+  auto statement = database_manager_->Query("SELECT * FROM Payees WHERE name = ?", model_name);
   while (database_manager_->Next(statement.get()))
   {
     int model_id = (sqlite3_column_int(statement.get(), 0));
@@ -90,18 +69,7 @@ void PayeeDatabase::SetPayeeName(const std::string& model_name, const std::strin
   std::tie(model_is_in_table, model_id, model, model_counter) = FindPayeeInTablePayeesInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Payees SET name = '") +
-      name +
-      "' WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set name ('" << model.GetName() << "' -> '" << name << "') of payee '" << model_name << "' in table 'Payees' in database";
-    }
+    database_manager_->Execute("UPDATE Payees SET name = ? WHERE id = ?", name, model_id);
   }
 }
 
@@ -124,16 +92,6 @@ void PayeeDatabase::RemovePayeeFromTablePayeesInDatabase(const std::string& paye
   std::tie(payee_is_in_table, payee_id, std::ignore, std::ignore) = FindPayeeInTablePayeesInDatabase(payee_name);
   if (payee_is_in_table)
   {
-    const std::string sql_request = std::string("DELETE FROM Payees WHERE id = ") +
-      std::to_string(payee_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Remove row Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Remove payee '" << payee_name << "' from table 'Payees' in database";
-    }
+    database_manager_->Execute("DELETE FROM Payees WHERE id = ?", payee_id);
   }
 }

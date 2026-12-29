@@ -165,24 +165,13 @@ void TransactionDatabase::InsertTransaction(Transaction& transaction)
   const auto status = transaction.GetStatus().GetStatus();
   const auto type = transaction.GetType().GetType();
 
-  const std::string sql_request = std::string("INSERT INTO Transactions VALUES(") +
-    "null, '" +
-    transaction.GetTime().GetStringTime() + "', " +
-    std::to_string(transaction_account_from_id) + ", " +
-    std::to_string(transaction_account_to_id) + ", " +
-    std::to_string(transaction_category_id) + ", " +
-    std::to_string(transaction.GetAmount()) + ", " +
-    std::to_string(transaction_amount_account_from) + ", " +
-    std::to_string(transaction_amount_account_to) + ", " +
-    std::to_string(transaction_comment_id) + ", " +
-    std::to_string(transaction_currency_id) + ", " +
-    std::to_string(transaction_description_id) + ", " +
-    std::to_string(transaction_payee_id) + ", " +
-    std::to_string(transaction_tag_id) + ", '" +
-    std::to_string(static_cast<int>(status)) + "', '" +
-    std::to_string(static_cast<int>(type)) + "');";
-  auto statement = database_manager_->Prepare(sql_request.c_str());
-  database_manager_->Next(statement.get());
+  database_manager_->Execute(
+    "INSERT INTO Transactions VALUES(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    transaction.GetTime().GetStringTime(), transaction_account_from_id, transaction_account_to_id,
+    transaction_category_id, transaction.GetAmount(), transaction_amount_account_from,
+    transaction_amount_account_to, transaction_comment_id, transaction_currency_id,
+    transaction_description_id, transaction_payee_id, transaction_tag_id,
+    static_cast<int>(status), static_cast<int>(type));
   PLOG_INFO << "Insert transaction to table 'Transactions' in database";
 }
 
@@ -237,16 +226,6 @@ void TransactionDatabase::RemoveTransactionFromTableTransactionsInDatabase(const
   std::tie(transaction_is_in_table, transaction_id, std::ignore) = FindTransactionInTableTransactionsInDatabase(id);
   if (transaction_is_in_table)
   {
-    const std::string sql_request = std::string("DELETE FROM Transactions WHERE id = ") +
-      std::to_string(transaction_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Remove row Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Remove transaction with id = " << transaction_id << " from table 'Transactions' in database";
-    }
+    database_manager_->Execute("DELETE FROM Transactions WHERE id = ?", transaction_id);
   }
 }

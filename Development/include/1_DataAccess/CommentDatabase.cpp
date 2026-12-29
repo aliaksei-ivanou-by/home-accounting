@@ -17,39 +17,18 @@ void CommentDatabase::ClearTableCommentsInDatabase()
 
 void CommentDatabase::InsertCommentToTableCommentsInDatabase(Comment&& model)
 {
-  int counter_start = 1;
   bool model_in_database;
   int model_id;
   int model_counter;
   std::tie(model_in_database, model_id, std::ignore, model_counter) = FindCommentInTableCommentsInDatabase(model.GetName());
   if (model_in_database)
   {
-    std::string sql_request = std::string("UPDATE Comments SET counter = ") + std::to_string(model_counter + 1) +
-      " WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Append counter for comment in table 'Comments' in database";
-    }
+    database_manager_->Execute("UPDATE Comments SET counter = counter + 1 WHERE id = ?", model_id);
     return;
   }
   else
   {
-    std::string sql_request = std::string("INSERT INTO Comments VALUES(null, '") +
-      model.GetName() + "', " + std::to_string(counter_start) + ");";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Insert comment to table 'Comments' in database";
-    }
+    database_manager_->Execute("INSERT INTO Comments(name, counter) VALUES(?, 1)", model.GetName());
     return;
   }
 }
@@ -64,7 +43,7 @@ void CommentDatabase::InsertCommentsToTableCommentsInDatabase(CommentRepository&
 
 std::tuple<bool, int, Comment, int> CommentDatabase::FindCommentInTableCommentsInDatabase(const std::string& model_name)
 {
-  auto statement = database_manager_->Prepare("SELECT * FROM Comments");
+  auto statement = database_manager_->Query("SELECT * FROM Comments WHERE name = ?", model_name);
   while (database_manager_->Next(statement.get()))
   {
     int model_id = (sqlite3_column_int(statement.get(), 0));
@@ -90,18 +69,7 @@ void CommentDatabase::SetCommentName(const std::string& model_name, const std::s
   std::tie(model_is_in_table, model_id, model, model_counter) = FindCommentInTableCommentsInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Comments SET name = '") +
-      name +
-      "' WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set name ('" << model.GetName() << "' -> '" << name << "') of comment '" << model_name << "' in table 'Comments' in database";
-    }
+    database_manager_->Execute("UPDATE Comments SET name = ? WHERE id = ?", name, model_id);
   }
 }
 
@@ -124,16 +92,6 @@ void CommentDatabase::RemoveCommentFromTableCommentsInDatabase(const std::string
   std::tie(comment_is_in_table, comment_id, std::ignore, std::ignore) = FindCommentInTableCommentsInDatabase(comment_name);
   if (comment_is_in_table)
   {
-    const std::string sql_request = std::string("DELETE FROM Comments WHERE id = ") +
-      std::to_string(comment_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Remove row Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Remove comment '" << comment_name << "' from table 'Comments' in database";
-    }
+    database_manager_->Execute("DELETE FROM Comments WHERE id = ?", comment_id);
   }
 }

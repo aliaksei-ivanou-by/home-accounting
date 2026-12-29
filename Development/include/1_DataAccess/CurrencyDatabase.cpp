@@ -17,7 +17,6 @@ void CurrencyDatabase::ClearTableCurrenciesInDatabase()
 
 void CurrencyDatabase::InsertCurrencyToTableCurrenciesInDatabase(Currency&& model)
 {
-  int counter_start = 1;
   bool model_in_database;
   std::tie(model_in_database, std::ignore, std::ignore) = FindCurrencyInTableCurrenciesInDatabase(model.GetName());
   if (model_in_database)
@@ -27,17 +26,8 @@ void CurrencyDatabase::InsertCurrencyToTableCurrenciesInDatabase(Currency&& mode
   }
   else
   {
-    std::string sql_request = std::string("INSERT INTO Currencies VALUES(null, '") +
-      model.GetName() + "', '" + model.GetCode() + "', " + std::to_string(model.GetActivity()) + ");";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Insert currency " << model.GetName() << " to table 'Currencies' in database";
-    }
+    database_manager_->Execute("INSERT INTO Currencies(name, code, activity) VALUES(?, ?, ?)",
+                               model.GetName(), model.GetCode(), model.GetActivity());
     return;
   }
 }
@@ -52,7 +42,7 @@ void CurrencyDatabase::InsertCurrenciesToTableCurrenciesInDatabase(CurrencyRepos
 
 std::tuple<bool, int, Currency> CurrencyDatabase::FindCurrencyInTableCurrenciesInDatabase(const std::string& model_name)
 {
-  auto statement = database_manager_->Prepare("SELECT * FROM Currencies");
+  auto statement = database_manager_->Query("SELECT * FROM Currencies WHERE name = ?", model_name);
   while (database_manager_->Next(statement.get()))
   {
     int model_id = (sqlite3_column_int(statement.get(), 0));
@@ -72,7 +62,7 @@ std::tuple<bool, int, Currency> CurrencyDatabase::FindCurrencyInTableCurrenciesI
 
 std::tuple<bool, int, Currency> CurrencyDatabase::FindCurrencyByCodeInTableCurrenciesInDatabase(const std::string& model_code)
 {
-  auto statement = database_manager_->Prepare("SELECT * FROM Currencies");
+  auto statement = database_manager_->Query("SELECT * FROM Currencies WHERE code = ?", model_code);
   while (database_manager_->Next(statement.get()))
   {
     int model_id = (sqlite3_column_int(statement.get(), 0));
@@ -98,18 +88,7 @@ void CurrencyDatabase::SetCurrencyName(const std::string& model_name, const std:
   std::tie(model_is_in_table, model_id, model) = FindCurrencyInTableCurrenciesInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Currencies SET name = '") +
-      name +
-      "' WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set name (old name - '" << model_name << "') of currency '" << name << "' in table 'Currencies' in database";
-    }
+    database_manager_->Execute("UPDATE Currencies SET name = ? WHERE id = ?", name, model_id);
   }
 }
 
@@ -121,18 +100,7 @@ void CurrencyDatabase::SetCurrencyCode(const std::string& model_name, const std:
   std::tie(model_is_in_table, model_id, model) = FindCurrencyInTableCurrenciesInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Currencies SET code = '") +
-      code +
-      "' WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set code (old code - '" << model.GetCode() << "') of account '" << code << "' in table 'Currencies' in database";
-    }
+    database_manager_->Execute("UPDATE Currencies SET code = ? WHERE id = ?", code, model_id);
   }
 }
 
@@ -144,18 +112,7 @@ void CurrencyDatabase::SetCurrencyActivity(const std::string& model_name, const 
   std::tie(model_is_in_table, model_id, model) = FindCurrencyInTableCurrenciesInDatabase(model_name);
   if (model_is_in_table)
   {
-    const std::string sql_request = std::string("UPDATE Currencies SET activity = '") +
-      std::to_string(activity) +
-      "' WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set activity (old activity - '" << model.GetActivity() << "') of currency '" << activity << "' in table 'Currencies' in database";
-    }
+    database_manager_->Execute("UPDATE Currencies SET activity = ? WHERE id = ?", activity, model_id);
   }
 }
 
@@ -218,16 +175,6 @@ void CurrencyDatabase::RemoveCurrencyFromTableCurrenciesInDatabase(const std::st
   std::tie(currency_is_in_table, currency_id, std::ignore) = FindCurrencyInTableCurrenciesInDatabase(currency_name);
   if (currency_is_in_table)
   {
-    const std::string sql_request = std::string("DELETE FROM Currencies WHERE id = ") +
-      std::to_string(currency_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Remove row Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Remove currency '" << currency_name << "' from table 'Currencies' in database";
-    }
+    database_manager_->Execute("DELETE FROM Currencies WHERE id = ?", currency_id);
   }
 }
