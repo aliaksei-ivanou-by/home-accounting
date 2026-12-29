@@ -1,4 +1,4 @@
-# Dependencies are installed from package.json and package-lock.json.
+# Ignore local remnants of the retired Node.js experiment.
 /node_modules/
 
 # Local build and editor files.
