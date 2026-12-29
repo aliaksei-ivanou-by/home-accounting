@@ -2,6 +2,8 @@
 
 A Windows desktop prototype for household accounting, built with C++17, FLTK and SQLite.
 
+**[Your first three transactions](Documentation/Tutorial.md)** · **[Первые три операции](Documentation/Tutorial.ru.md)**
+
 [Build instructions](BUILDING.md) · [Source code](Development/) · [Tests](Development/test/) · [Database schema](Documentation/Data%20schema.png) · [UI design](Documentation/UI%20Development.pdf)
 
 ## Project status
