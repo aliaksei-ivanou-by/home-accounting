@@ -34,8 +34,8 @@ namespace Graph_lib
     void init();
   };
   int gui_main();
-  inline int x_max();
-  inline int y_max();
+  int x_max();
+  int y_max();
 }
 
 #endif  //  HOMEBOOKKEEPING_LIB_GRAPH_WINDOW_H_

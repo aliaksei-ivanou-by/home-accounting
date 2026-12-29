@@ -9,7 +9,7 @@ struct Point
   Point(int xx, int yy);
 };
 
-inline bool operator==(Point a, Point b);
+bool operator==(Point a, Point b);
 
 bool operator!=(Point a, Point b);
 
