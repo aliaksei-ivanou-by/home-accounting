@@ -30,6 +30,7 @@ public:
   std::tuple<bool, int, Transaction> FindTransactionInTableTransactionsInDatabase(const int id);
   void RemoveTransactionFromTableTransactionsInDatabase(const int id);
 private:
+  void InsertTransaction(Transaction& transaction);
   DatabaseManager* database_manager_;
   AccountDatabase* account_database_;
   CategoryDatabase* category_database_;

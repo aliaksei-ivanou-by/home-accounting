@@ -33,6 +33,24 @@ void TransactionDatabase::ClearTableTransactionsInDatabase()
 
 void TransactionDatabase::InsertTransactionToTableTransactionsInDatabase(Transaction&& transaction)
 {
+  auto* db = database_manager_->database_;
+  if (sqlite3_exec(db, "BEGIN IMMEDIATE", nullptr, nullptr, nullptr) != SQLITE_OK)
+    throw std::runtime_error(sqlite3_errmsg(db));
+  try
+  {
+    InsertTransaction(transaction);
+    if (sqlite3_exec(db, "COMMIT", nullptr, nullptr, nullptr) != SQLITE_OK)
+      throw std::runtime_error(sqlite3_errmsg(db));
+  }
+  catch (...)
+  {
+    sqlite3_exec(db, "ROLLBACK", nullptr, nullptr, nullptr);
+    throw;
+  }
+}
+
+void TransactionDatabase::InsertTransaction(Transaction& transaction)
+{
   // Check account_from
   bool transaction_account_from_in_database;
   int transaction_account_from_id;
@@ -64,7 +82,7 @@ void TransactionDatabase::InsertTransactionToTableTransactionsInDatabase(Transac
   bool transaction_comment_in_database;
   int transaction_comment_id;
   std::tie(transaction_comment_in_database, transaction_comment_id, std::ignore, std::ignore) = comment_database_->FindCommentInTableCommentsInDatabase(transaction.GetComment().GetName());
-  if (!transaction_category_in_database)
+  if (!transaction_comment_in_database)
   {
     comment_database_->InsertCommentToTableCommentsInDatabase(transaction.GetComment());
     std::tie(transaction_comment_in_database, transaction_comment_id, std::ignore, std::ignore) = comment_database_->FindCommentInTableCommentsInDatabase(transaction.GetComment().GetName());
@@ -73,7 +91,7 @@ void TransactionDatabase::InsertTransactionToTableTransactionsInDatabase(Transac
   bool transaction_currency_in_database;
   int transaction_currency_id;
   std::tie(transaction_currency_in_database, transaction_currency_id, std::ignore) = currency_database_->FindCurrencyInTableCurrenciesInDatabase(transaction.GetCurrency().GetName());
-  if (!transaction_category_in_database)
+  if (!transaction_currency_in_database)
   {
     currency_database_->InsertCurrencyToTableCurrenciesInDatabase(transaction.GetCurrency());
     std::tie(transaction_currency_in_database, transaction_currency_id, std::ignore) = currency_database_->FindCurrencyInTableCurrenciesInDatabase(transaction.GetCurrency().GetName());
@@ -105,6 +123,14 @@ void TransactionDatabase::InsertTransactionToTableTransactionsInDatabase(Transac
     tag_database_->InsertTagToTableTagsInDatabase(transaction.GetTag());
     std::tie(transaction_tag_in_database, transaction_tag_id, std::ignore, std::ignore) = tag_database_->FindTagInTableTagsInDatabase(transaction.GetTag().GetName());
   }
+  if (!transaction_account_from_in_database || !transaction_account_to_in_database ||
+      !transaction_category_in_database || !transaction_comment_in_database ||
+      !transaction_currency_in_database || !transaction_description_in_database ||
+      !transaction_payee_in_database || !transaction_tag_in_database)
+  {
+    throw std::runtime_error("Could not save all related transaction records");
+  }
+
   // Check amount_account_from and amount_account_to
   NUM transaction_amount_account_from;
   NUM transaction_amount_account_to;
@@ -136,8 +162,8 @@ void TransactionDatabase::InsertTransactionToTableTransactionsInDatabase(Transac
     account_database_->SetAccountAmount(transaction.GetAccountTo().GetName(), transaction_amount_account_to);
   }
 
-  int transaction_status;
-  int transaction_type;
+  const auto status = transaction.GetStatus().GetStatus();
+  const auto type = transaction.GetType().GetType();
 
   const std::string sql_request = std::string("INSERT INTO Transactions VALUES(") +
     "null, '" +
@@ -153,17 +179,11 @@ void TransactionDatabase::InsertTransactionToTableTransactionsInDatabase(Transac
     std::to_string(transaction_description_id) + ", " +
     std::to_string(transaction_payee_id) + ", " +
     std::to_string(transaction_tag_id) + ", '" +
-    std::to_string(0) + "', '" +
-    std::to_string(0) + "');";
-  database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-  if (database_manager_->database_status_ != SQLITE_OK)
-  {
-    PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-  }
-  else
-  {
-    PLOG_INFO << "Insert transaction to table 'Transactions' in database";
-  }
+    std::to_string(static_cast<int>(status)) + "', '" +
+    std::to_string(static_cast<int>(type)) + "');";
+  auto statement = database_manager_->Prepare(sql_request.c_str());
+  database_manager_->Next(statement.get());
+  PLOG_INFO << "Insert transaction to table 'Transactions' in database";
 }
 
 void TransactionDatabase::InsertTransactionsToTableTransactionsInDatabase(TransactionRepository&& repository)

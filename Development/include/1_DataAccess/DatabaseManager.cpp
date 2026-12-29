@@ -1,14 +1,26 @@
 #include "include/1_DataAccess/DatabaseManager.h"
 
-DatabaseManager::DatabaseManager():
+DatabaseManager::DatabaseManager(const char* database_path):
   database_error_{ 0 },
   database_status_{ 0 },
-  database_{ nullptr },
-  database_stmt_{ nullptr }
+  database_{ nullptr }
 {
-  sqlite3_open("database.db", &database_);
+  if (sqlite3_open(database_path, &database_) != SQLITE_OK)
+  {
+    const std::string message = sqlite3_errmsg(database_);
+    sqlite3_close(database_);
+    throw std::runtime_error(message);
+  }
   PLOG_INFO << "Open database";
-  CreateAllTablesInDatabase();
+  try
+  {
+    CreateAllTablesInDatabase();
+  }
+  catch (...)
+  {
+    sqlite3_close(database_);
+    throw;
+  }
 }
 
 DatabaseManager::~DatabaseManager()
@@ -41,15 +53,27 @@ int DatabaseManager::SizeOfTable(const std::string& table)
 
 bool DatabaseManager::CheckTableForExistenceInDatabase(const std::string& table)
 {
-  std::string sql_request = std::string("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='") + 
-    table + "';";
-  sqlite3_prepare_v2(database_, sql_request.c_str(), -1, &database_stmt_, 0);
-  bool table_availability = false;
-  while (sqlite3_step(database_stmt_) != SQLITE_DONE)
+  auto statement = Prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?");
+  sqlite3_bind_text(statement.get(), 1, table.c_str(), -1, SQLITE_TRANSIENT);
+  return Next(statement.get());
+}
+
+DatabaseManager::Statement DatabaseManager::Prepare(const char* sql) const
+{
+  sqlite3_stmt* statement = nullptr;
+  if (sqlite3_prepare_v2(database_, sql, -1, &statement, nullptr) != SQLITE_OK)
   {
-    table_availability = (sqlite3_column_int(database_stmt_, 0)) == 0 ? false : true;
+    throw std::runtime_error(sqlite3_errmsg(database_));
   }
-  return table_availability;
+  return Statement(statement, sqlite3_finalize);
+}
+
+bool DatabaseManager::Next(sqlite3_stmt* statement) const
+{
+  const int result = sqlite3_step(statement);
+  if (result == SQLITE_ROW) return true;
+  if (result == SQLITE_DONE) return false;
+  throw std::runtime_error(sqlite3_errmsg(database_));
 }
 
 void DatabaseManager::CreateTableInDatabase(const std::string& table)

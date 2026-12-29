@@ -24,3 +24,21 @@ TEST(CurrencyTest, TestAddCurrencyAndRemove)
   //  Assert
   EXPECT_EQ(repository_model_not_is_in_table, false);
 }
+
+TEST(CurrencyTest, PreservesCodeWhenLookingUpByName)
+{
+  repository.ClearTablesInDatabase();
+  repository.AddCurrency(Currency("Euro", "EUR"));
+  EXPECT_EQ(repository.GetCurrencyCode("Euro"), "EUR");
+  EXPECT_THROW(repository.GetCurrencyCode("Missing"), std::out_of_range);
+}
+
+TEST(DatabaseTest, CreatesAllTables)
+{
+  DatabaseManager db(":memory:");
+  for (const auto* name : {"Accounts", "Categories", "Currencies", "Descriptions",
+                           "Payees", "Comments", "Tags", "Transactions"})
+  {
+    EXPECT_TRUE(db.CheckTableForExistenceInDatabase(name)) << name;
+  }
+}

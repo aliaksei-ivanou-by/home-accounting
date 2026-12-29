@@ -16,7 +16,6 @@ void Status::SetName(const std::string& name)
   if (name_new.has_value())
   {
     SetStatus(name_new.value());
-    Model::SetName(name);
     PLOG_INFO << "Set new status";
   }
 }
@@ -29,6 +28,7 @@ kEnumStatus Status::GetStatus() const
 void Status::SetStatus(const kEnumStatus& status)
 {
   status_ = status;
+  Model::SetName(static_cast<std::string>(magic_enum::enum_name(status)));
   PLOG_INFO << "Set new status";
 }
 

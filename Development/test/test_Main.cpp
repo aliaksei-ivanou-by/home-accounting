@@ -2,4 +2,4 @@
 
 #include "include/2_BusinessLogic/FinanceRepository.h"
 
-FinanceRepository repository;
+FinanceRepository repository(":memory:");

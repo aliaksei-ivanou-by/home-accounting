@@ -1,9 +1,9 @@
 [submodule "Development/lib/sqlite_orm"]
 	path = Development/lib/sqlite_orm
-	url = git@github.com:fnc12/sqlite_orm.git
+	url = https://github.com/fnc12/sqlite_orm.git
 [submodule "Development/lib/magic_enum"]
 	path = Development/lib/magic_enum
-	url = git@github.com:Neargye/magic_enum.git
+	url = https://github.com/Neargye/magic_enum.git
 [submodule "Development/lib/plog"]
 	path = Development/lib/plog
-	url = git@github.com:SergiusTheBest/plog.git
+	url = https://github.com/SergiusTheBest/plog.git

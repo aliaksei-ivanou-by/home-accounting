@@ -1,34 +1,43 @@
-# Build layout and status
+# Build and test on Windows
 
-The C++ application is configured from `Development/CMakeLists.txt`, rather than the repository root. The historical configuration targets Windows/MSVC and uses FLTK, SQLite, plog, magic_enum and GoogleTest.
+Use Visual Studio 2022 or newer with **Desktop development with C++**, the Windows SDK, Git and CMake 3.24 or newer. The project uses C++17 and the bundled x64 MSVC binaries for FLTK.
 
 ## Obtain the sources
 
 ```sh
-git clone --recurse-submodules git@github.com:aliaksei-ivanou-by/home-accounting.git
+git clone --recurse-submodules https://github.com/aliaksei-ivanou-by/home-accounting.git
+cd home-accounting
 ```
 
-For an existing checkout:
+For an existing checkout, sync the submodule URLs and update the dependencies from the repository root.
 
 ```sh
+git submodule sync --recursive
 git submodule update --init --recursive
 ```
 
 The submodule commits are pinned by the parent repository. FLTK sources and prebuilt Windows libraries are also stored in `Development/lib/FLTK/`.
 
-## Existing CMake entry points
+## Build, test and run
 
-The intended configure, build and test commands are:
+Run these commands in PowerShell. Use a fresh build directory if you have a cache from the old configuration.
 
-```sh
-cmake -S Development -B build
-cmake --build build --config Debug
-ctest --test-dir build -C Debug --output-on-failure
+```powershell
+cmake -S Development -B build -A x64 -T host=x64
+cmake --build build --config Release --parallel 2
+ctest --test-dir build -C Release --parallel 2 --output-on-failure --no-tests=error
+.\build\Release\main.exe
 ```
 
-These commands describe the existing layout; a successful current-toolchain build has not been established. A configure attempt with CMake 4.3.4 stopped at the top-level `cmake_minimum_required(VERSION 3.0)` because compatibility with policy versions below 3.5 has been removed. No compilation or tests were reached.
+For a Debug build, use `Debug` in both the build and test commands. The bundled Debug libraries lack FLTK symbol files, so MSVC may report LNK4099. The application still has its own debug symbols.
 
-The configuration also retains `/std:c++latest`, the old `Home_Bookkeeping` project name and both Debug/Release FLTK library paths. Modernising and validating the complete build, including bundled dependencies, remains a separate task.
+The application opens or creates `database.db` in its **working directory**. Use a separate directory with sample data. Tests use in-memory databases and a unique temporary directory for the file-backed transaction test. The GUI test starts the main window with `--smoke-test` and closes it from the FLTK event loop.
+
+## Dependencies and CI
+
+- SQLite is compiled from bundled C source. CMake selects the matching Debug or Release FLTK libraries and uses headers from the pinned plog and magic_enum submodules.
+- CMake downloads GoogleTest 1.15.2 and verifies the archive SHA-256. To build only the application without GoogleTest, configure with `-DBUILD_TESTING=OFF` in a separate build directory.
+- [GitHub Actions](.github/workflows/ci.yml) builds and tests x64 Debug and Release on Windows. The GUI check covers startup and shutdown. Individual menus and transaction forms require separate testing.
 
 ## Node.js dependencies
 

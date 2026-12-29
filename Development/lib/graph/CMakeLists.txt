@@ -1,7 +1,3 @@
-cmake_minimum_required(VERSION 3.8)
-
-project(graph)
-
 add_library(graph STATIC
   FLTK.h
   Graph.cpp Graph.h
@@ -11,3 +7,5 @@ add_library(graph STATIC
   Simple_window.cpp Simple_window.h
   Window.cpp Window.h
   )
+
+target_link_libraries(graph PUBLIC project_headers fltk)

@@ -235,7 +235,7 @@ namespace Graph_lib
   }
 
   Box_text::Box_text(Point p, std::string ss):
-    Rectangle{ p, ss.length() * 10, 40 },
+    Rectangle{ p, static_cast<int>(ss.length() * 10), 40 },
     text{ Point(p.x + 5, p.y + 30), ss }
   {
     add(p);
@@ -643,9 +643,9 @@ namespace Graph_lib
     h{ hh },
     s{ Point(p.x + w * 0.4, p.y + w * 0.04), ss },
     window{ p, w, h },
-    close{ Point(p.x + w * 0.1, p.y + h * 0.05), (w + h) / 2 * 0.02 },
-    maximize{ Point(p.x + w * 0.15, p.y + h * 0.05), (w + h) / 2 * 0.02 },
-    minimize{ Point(p.x + w * 0.2, p.y + h * 0.05), (w + h) / 2 * 0.02 },
+    close{ Point(p.x + w * 0.1, p.y + h * 0.05), static_cast<int>((w + h) / 2 * 0.02) },
+    maximize{ Point(p.x + w * 0.15, p.y + h * 0.05), static_cast<int>((w + h) / 2 * 0.02) },
+    minimize{ Point(p.x + w * 0.2, p.y + h * 0.05), static_cast<int>((w + h) / 2 * 0.02) },
     img{ window.point(7), imgimg },
     l{ Point(p.x, window.point(7).y), Point(p.x + w, window.point(7).y) }
   {
@@ -1459,8 +1459,8 @@ namespace Graph_lib
     w{ w },
     h{ h },
     r{ w / 2 },
-    clock{ Point(r, r), w * 0.3 },
-    center{ Point(r, r), w * 0.015 },
+    clock{ Point(r, r), static_cast<int>(w * 0.3) },
+    center{ Point(r, r), static_cast<int>(w * 0.015) },
     seconds{ Point(w / 2, h / 2),
       Point(w / 2 + static_cast<int>(sin(get_seconds() * 6 * PI() / 180) * w / 4),
         h / 2 - static_cast<int>(cos(get_seconds() * 6 * PI() / 180) * w / 4)) },

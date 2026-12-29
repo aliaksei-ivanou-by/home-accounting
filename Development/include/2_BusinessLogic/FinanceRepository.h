@@ -29,7 +29,9 @@ class FinanceRepository
 {
 public:
   //  constructor->default
-  FinanceRepository();
+  explicit FinanceRepository(const char* database_path = "database.db");
+  FinanceRepository(const FinanceRepository&) = delete;
+  FinanceRepository& operator=(const FinanceRepository&) = delete;
   //  destructor->default
   ~FinanceRepository();
   //  basic->add element to database

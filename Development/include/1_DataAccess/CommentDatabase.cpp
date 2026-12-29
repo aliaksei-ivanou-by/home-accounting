@@ -64,12 +64,12 @@ void CommentDatabase::InsertCommentsToTableCommentsInDatabase(CommentRepository&
 
 std::tuple<bool, int, Comment, int> CommentDatabase::FindCommentInTableCommentsInDatabase(const std::string& model_name)
 {
-  sqlite3_prepare_v2(database_manager_->database_, "SELECT * FROM Comments", -1, &database_manager_->database_stmt_, 0);
-  while (sqlite3_step(database_manager_->database_stmt_) != SQLITE_DONE)
+  auto statement = database_manager_->Prepare("SELECT * FROM Comments");
+  while (database_manager_->Next(statement.get()))
   {
-    int model_id = (sqlite3_column_int(database_manager_->database_stmt_, 0));
-    const unsigned char* model_name_char = (sqlite3_column_text(database_manager_->database_stmt_, 1));
-    int model_counter = (sqlite3_column_int(database_manager_->database_stmt_, 2));
+    int model_id = (sqlite3_column_int(statement.get(), 0));
+    const unsigned char* model_name_char = (sqlite3_column_text(statement.get(), 1));
+    int model_counter = (sqlite3_column_int(statement.get(), 2));
     if (reinterpret_cast<const char*>(model_name_char) == model_name)
     {
       Comment comment((reinterpret_cast<const char*>(model_name_char)));
@@ -114,6 +114,7 @@ std::string CommentDatabase::GetCommentName(const std::string& model_name)
   {
     return model.GetName();
   }
+  throw std::out_of_range("Record not found: " + model_name);
 }
 
 void CommentDatabase::RemoveCommentFromTableCommentsInDatabase(const std::string& comment_name)

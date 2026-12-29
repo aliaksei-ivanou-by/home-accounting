@@ -1,7 +1,7 @@
 #include "include/2_BusinessLogic/FinanceRepository.h"
 
-FinanceRepository::FinanceRepository():
-  database_manager_{ new DatabaseManager() },
+FinanceRepository::FinanceRepository(const char* database_path):
+  database_manager_{ new DatabaseManager(database_path) },
   currency_database_{ new CurrencyDatabase(database_manager_) },
   account_database_{ new AccountDatabase(database_manager_, currency_database_) },
   category_database_{ new CategoryDatabase(database_manager_) },
@@ -25,7 +25,6 @@ FinanceRepository::FinanceRepository():
 
 FinanceRepository::~FinanceRepository()
 {
-  delete database_manager_;
   delete account_database_;
   delete category_database_;
   delete currency_database_;
@@ -34,6 +33,7 @@ FinanceRepository::~FinanceRepository()
   delete payee_database_;
   delete tag_database_;
   delete transaction_database_;
+  delete database_manager_;
 }
 
 void FinanceRepository::AddTransaction(Transaction&& transaction)

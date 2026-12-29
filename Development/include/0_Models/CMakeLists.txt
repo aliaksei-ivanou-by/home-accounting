@@ -1,7 +1,3 @@
-cmake_minimum_required(VERSION 3.8)
-
-project(0_Models)
-
 add_library(
   Models
   STATIC
@@ -18,3 +14,5 @@ add_library(
   "Type.cpp" "Type.h"
   "Transaction.cpp" "Transaction.h"
   )
+
+target_link_libraries(Models PUBLIC project_headers)

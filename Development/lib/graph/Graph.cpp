@@ -119,7 +119,7 @@ namespace Graph_lib
   }
 
   Shape::Shape():
-    lcolor{ fl_color() },
+    lcolor{ static_cast<int>(fl_color()) },
     ls{ 0 },
     fcolor{ Color::invisible }
   {}

@@ -14,3 +14,10 @@ CMakeFiles/
 __pycache__/
 .DS_Store
 Thumbs.db
+
+# Local runtime data
+database.db
+database.db-journal
+database.db-wal
+database.db-shm
+log_????-??-??_??-??-??.txt

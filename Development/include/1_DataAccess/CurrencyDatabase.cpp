@@ -52,16 +52,16 @@ void CurrencyDatabase::InsertCurrenciesToTableCurrenciesInDatabase(CurrencyRepos
 
 std::tuple<bool, int, Currency> CurrencyDatabase::FindCurrencyInTableCurrenciesInDatabase(const std::string& model_name)
 {
-  sqlite3_prepare_v2(database_manager_->database_, "SELECT * FROM Currencies", -1, &database_manager_->database_stmt_, 0);
-  while (sqlite3_step(database_manager_->database_stmt_) != SQLITE_DONE)
+  auto statement = database_manager_->Prepare("SELECT * FROM Currencies");
+  while (database_manager_->Next(statement.get()))
   {
-    int model_id = (sqlite3_column_int(database_manager_->database_stmt_, 0));
-    const unsigned char* model_name_char = (sqlite3_column_text(database_manager_->database_stmt_, 1));
-    const unsigned char* model_code_char = (sqlite3_column_text(database_manager_->database_stmt_, 2));
-    int model_activity = (sqlite3_column_int(database_manager_->database_stmt_, 3));
+    int model_id = (sqlite3_column_int(statement.get(), 0));
+    const unsigned char* model_name_char = (sqlite3_column_text(statement.get(), 1));
+    const unsigned char* model_code_char = (sqlite3_column_text(statement.get(), 2));
+    int model_activity = (sqlite3_column_int(statement.get(), 3));
     if (reinterpret_cast<const char*>(model_name_char) == model_name)
     {
-      Currency model((reinterpret_cast<const char*>(model_name_char)), (reinterpret_cast<const char*>(model_name_char)), model_activity);
+      Currency model((reinterpret_cast<const char*>(model_name_char)), (reinterpret_cast<const char*>(model_code_char)), model_activity);
       PLOG_INFO << "Currency with name " << model_name << " is found in table 'Currencies' in database";
       return std::make_tuple(true, model_id, model);
     }
@@ -72,13 +72,13 @@ std::tuple<bool, int, Currency> CurrencyDatabase::FindCurrencyInTableCurrenciesI
 
 std::tuple<bool, int, Currency> CurrencyDatabase::FindCurrencyByCodeInTableCurrenciesInDatabase(const std::string& model_code)
 {
-  sqlite3_prepare_v2(database_manager_->database_, "SELECT * FROM Currencies", -1, &database_manager_->database_stmt_, 0);
-  while (sqlite3_step(database_manager_->database_stmt_) != SQLITE_DONE)
+  auto statement = database_manager_->Prepare("SELECT * FROM Currencies");
+  while (database_manager_->Next(statement.get()))
   {
-    int model_id = (sqlite3_column_int(database_manager_->database_stmt_, 0));
-    const unsigned char* model_name_char = (sqlite3_column_text(database_manager_->database_stmt_, 1));
-    const unsigned char* model_code_char = (sqlite3_column_text(database_manager_->database_stmt_, 2));
-    int model_activity = (sqlite3_column_int(database_manager_->database_stmt_, 3));
+    int model_id = (sqlite3_column_int(statement.get(), 0));
+    const unsigned char* model_name_char = (sqlite3_column_text(statement.get(), 1));
+    const unsigned char* model_code_char = (sqlite3_column_text(statement.get(), 2));
+    int model_activity = (sqlite3_column_int(statement.get(), 3));
     if (reinterpret_cast<const char*>(model_code_char) == model_code)
     {
       Currency model((reinterpret_cast<const char*>(model_name_char)), (reinterpret_cast<const char*>(model_code_char)), model_activity);
@@ -168,6 +168,7 @@ std::string CurrencyDatabase::GetCurrencyName(const std::string& model_name)
   {
     return model.GetName();
   }
+  throw std::out_of_range("Record not found: " + model_name);
 }
 
 std::string CurrencyDatabase::GetCurrencyCode(const std::string& model_name)
@@ -179,6 +180,7 @@ std::string CurrencyDatabase::GetCurrencyCode(const std::string& model_name)
   {
     return model.GetCode();
   }
+  throw std::out_of_range("Record not found: " + model_name);
 }
 
 bool CurrencyDatabase::GetCurrencyActivity(const std::string& model_name)
@@ -190,6 +192,7 @@ bool CurrencyDatabase::GetCurrencyActivity(const std::string& model_name)
   {
     return model.GetActivity();
   }
+  throw std::out_of_range("Record not found: " + model_name);
 }
 
 void CurrencyDatabase::SwitchCurrencyActivity(const std::string& model_name)

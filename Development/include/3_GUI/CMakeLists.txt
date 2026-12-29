@@ -1,7 +1,3 @@
-cmake_minimum_required(VERSION 3.8)
-
-project(3_GUI)
-
 add_library(
   GUI
   STATIC
@@ -11,3 +7,5 @@ add_library(
   Window_AddTransactionTransfer.cpp Window_AddTransactionTransfer.h
   Window_Main.cpp Window_Main.h
 )
+
+target_link_libraries(GUI PUBLIC BusinessLogic graph)

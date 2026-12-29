@@ -368,4 +368,5 @@ std::istream& operator>>(std::istream& input_stream, TimeDate& time)
   {
     time.SetDate(year, month, day, hour, minute, second);
   }
+  return input_stream;
 }

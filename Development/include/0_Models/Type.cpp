@@ -16,7 +16,6 @@ void Type::SetName(const std::string& name)
   if (name_new.has_value())
   {
     SetType(name_new.value());
-    Model::SetName(name);
     PLOG_INFO << "Set new type";
   }
 }
@@ -29,7 +28,7 @@ kEnumType Type::GetType() const
 void Type::SetType(const kEnumType& type)
 {
   type_ = type;
-  SetName(static_cast<std::string>(magic_enum::enum_name(type)));
+  Model::SetName(static_cast<std::string>(magic_enum::enum_name(type)));
 }
 
 bool operator==(const Type& type_left, const Type& type_right)

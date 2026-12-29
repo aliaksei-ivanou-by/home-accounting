@@ -1,7 +1,3 @@
-cmake_minimum_required(VERSION 3.8)
-
-project(1_DataAccess)
-
 add_library(
   DataAccess
   STATIC
@@ -23,3 +19,5 @@ add_library(
   "TagDatabase.cpp" "TagDatabase.h"
   "TransactionDatabase.cpp" "TransactionDatabase.h"
   )
+
+target_link_libraries(DataAccess PUBLIC Models sqlite)

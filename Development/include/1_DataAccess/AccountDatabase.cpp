@@ -65,28 +65,24 @@ void AccountDatabase::InsertAccountsToTableAccountsInDatabase(AccountRepository&
 
 std::tuple<bool, int, Account> AccountDatabase::FindAccountInTableAccountsInDatabase(const std::string& model_name)
 {
-  sqlite3_prepare_v2(database_manager_->database_, "SELECT * FROM Accounts", -1, &database_manager_->database_stmt_, 0);
-  while (sqlite3_step(database_manager_->database_stmt_) != SQLITE_DONE)
+  auto statement = database_manager_->Prepare("SELECT * FROM Accounts");
+  while (database_manager_->Next(statement.get()))
   {
-    int model_id = (sqlite3_column_int(database_manager_->database_stmt_, 0));
-    const unsigned char* model_name_char = (sqlite3_column_text(database_manager_->database_stmt_, 1));
-    double model_amount = (sqlite3_column_double(database_manager_->database_stmt_, 2));
-    int model_currency = (sqlite3_column_int(database_manager_->database_stmt_, 3));
+    int model_id = (sqlite3_column_int(statement.get(), 0));
+    const unsigned char* model_name_char = (sqlite3_column_text(statement.get(), 1));
+    double model_amount = (sqlite3_column_double(statement.get(), 2));
+    int model_currency = (sqlite3_column_int(statement.get(), 3));
     if (reinterpret_cast<const char*>(model_name_char) == model_name)
     {
       std::string sql_request = std::string("SELECT * FROM Currencies WHERE id = ") + std::to_string(model_currency) + ";";
-      sqlite3_prepare_v2(database_manager_->database_, sql_request.c_str(), -1, &database_manager_->database_stmt_, 0);
-      const unsigned char* currency_name = nullptr;
-      const unsigned char* currency_code = nullptr;
-      int currency_activity;
-      while (sqlite3_step(database_manager_->database_stmt_) != SQLITE_DONE)
+      auto currency_row = database_manager_->Prepare(sql_request.c_str());
+      if (!database_manager_->Next(currency_row.get()))
       {
-        currency_name = (sqlite3_column_text(database_manager_->database_stmt_, 1));
-        currency_code = (sqlite3_column_text(database_manager_->database_stmt_, 2));
-        currency_activity = (sqlite3_column_int(database_manager_->database_stmt_, 3));
-        break;
+        throw std::runtime_error("Account references a missing currency");
       }
-      Currency currency((reinterpret_cast<const char*>(currency_name)), (reinterpret_cast<const char*>(currency_code)), currency_activity);
+      Currency currency(reinterpret_cast<const char*>(sqlite3_column_text(currency_row.get(), 1)),
+                        reinterpret_cast<const char*>(sqlite3_column_text(currency_row.get(), 2)),
+                        sqlite3_column_int(currency_row.get(), 3) != 0);
       Account model((reinterpret_cast<const char*>(model_name_char)), model_amount, currency);
       PLOG_INFO << "Account with name '" << model_name << "' is found in table 'Accounts' in database";
       return std::make_tuple(true, model_id, model);
@@ -130,15 +126,8 @@ void AccountDatabase::SetAccountAmount(const std::string& model_name, const NUM 
     const std::string sql_request = std::string("UPDATE Accounts SET amount = ") +
       std::to_string(amount) +
       " WHERE id = " + std::to_string(model_id) + ";";
-    database_manager_->database_status_ = sqlite3_exec(database_manager_->database_, sql_request.c_str(), NULL, NULL, &database_manager_->database_error_);
-    if (database_manager_->database_status_ != SQLITE_OK)
-    {
-      PLOG_ERROR << "SQL Insert Error: " << database_manager_->database_error_;
-    }
-    else
-    {
-      PLOG_INFO << "Set amount ('" << model.GetAmount() << "' -> '" << amount << "') of account '" << model_name << "' in table 'Accounts' in database";
-    }
+    auto statement = database_manager_->Prepare(sql_request.c_str());
+    database_manager_->Next(statement.get());
   }
 }
 
@@ -183,6 +172,7 @@ std::string AccountDatabase::GetAccountName(const std::string& model_name)
   {
     return model.GetName();
   }
+  throw std::out_of_range("Record not found: " + model_name);
 }
 
 NUM AccountDatabase::GetAccountAmount(const std::string& model_name)
@@ -194,6 +184,7 @@ NUM AccountDatabase::GetAccountAmount(const std::string& model_name)
   {
     return model.GetAmount();
   }
+  throw std::out_of_range("Record not found: " + model_name);
 }
 
 Currency AccountDatabase::GetAccountCurrency(const std::string& model_name)
@@ -205,6 +196,7 @@ Currency AccountDatabase::GetAccountCurrency(const std::string& model_name)
   {
     return model.GetCurrency();
   }
+  throw std::out_of_range("Record not found: " + model_name);
 }
 
 void AccountDatabase::RemoveAccountFromTableAccountsInDatabase(const std::string& account_name)

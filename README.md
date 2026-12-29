@@ -1,20 +1,20 @@
 # Home Accounting
 
-A Windows desktop application for tracking household finances across multiple currencies. Each account keeps its own currency. A shared base currency makes balances and transactions comparable across accounts.
+A Windows desktop prototype for household accounting, built with C++17, FLTK and SQLite.
 
 [Build instructions](BUILDING.md) · [Source code](Development/) · [Tests](Development/test/) · [Database schema](Documentation/Data%20schema.png) · [UI design](Documentation/UI%20Development.pdf)
 
 ## Project status
 
-This is a historical C++ project built around FLTK and SQLite. The original CMake configuration targets MSVC. A build with current tools has yet to be verified. See the [build notes](BUILDING.md) for the known configuration issues and dependencies.
+The x64 MSVC build includes the desktop application, GoogleTest tests and a main-window startup check. See [BUILDING.md](BUILDING.md) for dependencies, commands and database locations.
 
-## Core features
+The application is incomplete. Several menu handlers are empty, financial summaries currently return zero and transaction lookup by ID is unfinished. Use sample data. The dashboard totals are unreliable.
 
-- Record income and expenses with an account, amount, category, tags, date, time, location, discount, quantity and notes.
-- View account balances and transaction amounts in the base currency.
-- Transfer money between accounts and adjust the proposed exchange rate.
-- Compare average transaction amounts and review income and expenses by day, weekday, weekend or month.
-- Organize transactions with single-level categories and tags.
+## Implemented and tested
+
+- Create the SQLite schema and manage accounts, currencies, categories, tags, payees, descriptions and comments.
+- Record an expense with linked records and update the account balance. A regression test forces an insert failure and checks the rollback.
+- Start the FLTK main window and exit its event loop.
 
 ## Code and design
 

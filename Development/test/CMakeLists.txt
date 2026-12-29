@@ -1,12 +1,12 @@
 include(FetchContent)
-FetchContent_Declare(gtest
-  QUIET
-  URL https://github.com/google/googletest/archive/release-1.10.0.tar.gz
+FetchContent_Declare(googletest
+  URL https://codeload.github.com/google/googletest/zip/refs/tags/v1.15.2
+  URL_HASH SHA256=f179ec217f9b3b3f3c6e8b02d3e7eda997b49e4ce26d6b235c9053bec9c0bf9f
 )
-# configure build of googletest
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(gtest)
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
 
 add_executable(
     tests
@@ -18,20 +18,12 @@ add_executable(
     "test_Category.cpp"
     "test_Currency.cpp"
     "test_Account.cpp"
+    "test_Transaction.cpp"
     )
 
-target_link_libraries(tests
-  PRIVATE
-    constants magic_enum plog sqlite
-    Models DataAccess BusinessLogic
-    gtest_main
-  )
-
-# automatic discovery of unit tests
+target_link_libraries(tests PRIVATE BusinessLogic GTest::gtest_main)
 include(GoogleTest)
-gtest_discover_tests(tests
-  PROPERTIES
-    LABELS "unit"
-  DISCOVERY_TIMEOUT  # how long to wait (in seconds) before crashing
-    240
-  )
+gtest_discover_tests(tests PROPERTIES LABELS unit TIMEOUT 30)
+
+add_test(NAME gui_startup COMMAND main --smoke-test)
+set_tests_properties(gui_startup PROPERTIES LABELS gui TIMEOUT 20)
