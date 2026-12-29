@@ -9,16 +9,16 @@ The [MIT License](LICENSE) covers Aliaksei Ivanou's original code in the followi
 - [Tests and test configuration](Development/test/)
 - [Application constants](Development/lib/constants/) and [library build script](Development/lib/CMakeLists.txt)
 
-The grant excludes third-party material, including any such material in the paths above. The [graphics support code](Development/lib/graph/), prebuilt libraries and [design documents](Documentation/) are outside this grant. Check their individual terms before reuse.
+The grant excludes third-party material, including any such material in the paths above. The [graphics support code](Development/lib/graph/) and [design documents](Documentation/) are outside this grant. Check their individual terms before reuse.
 
-## Bundled software
+## Libraries built from source
 
 | Component | Terms and source |
 | --- | --- |
-| FLTK 1.3.5 | [GNU Library General Public License with FLTK exceptions](Development/lib/FLTK/FLTK/COPYING). The exceptions address linking, subclassing and changes to build files. |
-| SQLite 3.35.3 | [SQLite amalgamation](Development/lib/sqlite/sqlite3.c). The SQLite authors dedicate the core code to the [public domain](https://www.sqlite.org/copyright.html). |
+| FLTK 1.4.5 | [GNU Library General Public License with FLTK exceptions](https://github.com/fltk/fltk/blob/release-1.4.5/COPYING). The exceptions address linking, subclassing and changes to build files. |
+| SQLite 3.55.0 | [SQLite amalgamation](Development/lib/sqlite/CMakeLists.txt). The SQLite authors dedicate the core code to the [public domain](https://www.sqlite.org/copyright.html). |
 
-The FLTK tree includes additional notices for [IJG JPEG](Development/lib/FLTK/FLTK/jpeg/README), [libpng](Development/lib/FLTK/FLTK/png/LICENSE), [zlib](Development/lib/FLTK/FLTK/zlib/zlib.h), [UTF-8 support](Development/lib/FLTK/FLTK/src/xutf8/COPYING) and [character conversions](Development/lib/FLTK/FLTK/src/xutf8/lcUniConv/COPYRIGHT).
+The FLTK tree includes additional notices for [IJG JPEG](https://github.com/fltk/fltk/blob/release-1.4.5/jpeg/README), [libpng](https://github.com/fltk/fltk/blob/release-1.4.5/png/LICENSE), [zlib](https://github.com/fltk/fltk/blob/release-1.4.5/zlib/zlib.h), [UTF-8 support](https://github.com/fltk/fltk/blob/release-1.4.5/src/xutf8/COPYING) and [character conversions](https://github.com/fltk/fltk/blob/release-1.4.5/src/xutf8/lcUniConv/COPYRIGHT).
 
 ## Dependencies fetched separately
 

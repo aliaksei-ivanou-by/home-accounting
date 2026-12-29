@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(HomeAccounting LANGUAGES C CXX)
 
 if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-  message(FATAL_ERROR "The bundled FLTK libraries require an x64 MSVC build.")
+  message(FATAL_ERROR "Home Accounting targets x64 MSVC.")
 endif()
 
 set(CMAKE_CXX_STANDARD 17)

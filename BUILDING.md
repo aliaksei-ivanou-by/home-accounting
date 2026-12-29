@@ -1,6 +1,6 @@
 # Build and test on Windows
 
-Use Visual Studio 2022 or newer with **Desktop development with C++**, the Windows SDK, Git and CMake 3.24 or newer. The project uses C++17 and the bundled x64 MSVC binaries for FLTK.
+Use Visual Studio 2022 or newer with **Desktop development with C++**, the Windows SDK, Git and CMake 3.24 or newer. The project uses C++17 and x64 MSVC.
 
 ## Obtain the sources
 
@@ -16,7 +16,7 @@ git submodule sync --recursive
 git submodule update --init --recursive
 ```
 
-The submodule commits are pinned by the parent repository. FLTK sources and prebuilt Windows libraries are also stored in `Development/lib/FLTK/`.
+The submodule commits are pinned by the parent repository. The first configure downloads FLTK 1.4.5, SQLite 3.55.0 and (for tests) GoogleTest 1.15.2. CMake verifies archive hashes before extraction. Allow extra time for the first build. For offline use, initialize submodules in advance and point CMake at verified, extracted sources with `-DFETCHCONTENT_SOURCE_DIR_FLTK=...`, `-DFETCHCONTENT_SOURCE_DIR_SQLITE_AMALGAMATION=...` and `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=...`. Local overrides bypass archive verification.
 
 ## Build, test and run
 
@@ -29,13 +29,13 @@ ctest --test-dir build -C Release --parallel 2 --output-on-failure --no-tests=er
 .\build\Release\main.exe
 ```
 
-For a Debug build, use `Debug` in both the build and test commands. The bundled Debug libraries lack FLTK symbol files, so MSVC may report LNK4099. The application still has its own debug symbols.
+For a Debug build, use `Debug` in both the build and test commands.
 
 The application opens or creates `database.db` in its **working directory**. Use a separate directory with sample data. Tests use in-memory databases and a unique temporary directory for the file-backed transaction test. The GUI test starts the main window with `--smoke-test` and closes it from the FLTK event loop.
 
 ## Dependencies and CI
 
-- SQLite is compiled from bundled C source. CMake selects the matching Debug or Release FLTK libraries and uses headers from the pinned plog and magic_enum submodules.
+- CMake compiles SQLite and FLTK from source for the requested configuration and uses headers from the pinned plog and magic_enum submodules.
 - CMake downloads GoogleTest 1.15.2 and verifies the archive SHA-256. To build only the application without GoogleTest, configure with `-DBUILD_TESTING=OFF` in a separate build directory.
 - [GitHub Actions](.github/workflows/ci.yml) builds and tests x64 Debug and Release on Windows. The GUI check covers startup and shutdown. Individual menus and transaction forms require separate testing.
 
@@ -46,4 +46,4 @@ checks pull requests for newly introduced vulnerable packages. Dependabot
 checks GitHub Actions for updates. See [SECURITY.md](SECURITY.md) for private reporting.
 
 The retired Node.js experiment is preserved in Git history at `a350a19`.
-The desktop application uses the bundled SQLite C API and requires no npm install.
+The desktop application uses the SQLite C API and requires no npm install.
