@@ -37,7 +37,15 @@ The application opens or creates `database.db` in its **working directory**. Use
 
 - CMake compiles SQLite and FLTK from source for the requested configuration and uses headers from the pinned plog and magic_enum submodules.
 - CMake downloads GoogleTest 1.15.2 and verifies the archive SHA-256. To build only the application without GoogleTest, configure with `-DBUILD_TESTING=OFF` in a separate build directory.
-- [GitHub Actions](.github/workflows/ci.yml) builds and tests x64 Debug and Release on Windows. The GUI check covers startup and shutdown. Individual menus and transaction forms require separate testing.
+- [GitHub Actions](.github/workflows/ci.yml) builds and tests x64 Debug and Release on Windows. The GUI checks cover startup, shutdown and transaction forms. Other menu handlers need separate testing.
+
+## Reproduce the screenshots
+
+Run `ctest --test-dir build -C Release -R transaction_forms --output-on-failure` after building.
+The test renders the main window and three sample forms to `build/test/` using FLTK.
+It uses an in-memory database and captures only application widgets.
+Review the four PNG files before copying them to [the gallery](Documentation/screenshots/).
+The CI test checks that rendering succeeds and verifies balances. It does not compare pixels.
 
 ## Security checks
 

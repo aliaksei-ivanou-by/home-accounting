@@ -21,13 +21,14 @@ namespace Graph_lib
   class Window_Main : public Window
   {
   public:
+    static constexpr int initial_width = 756;
+    static constexpr int initial_height = 320;
     Window_Main(Point xy, int w, int h, const std::string& title, std::shared_ptr<FinanceRepository> ptrFinanceRepository);
     bool wait_for_button();
     Button buttonQuit;
     std::shared_ptr<FinanceRepository> ptrFinanceRepository;
   private:
-    int buttonSizeWidth = 300;
-    int buttonSizeHeight = 30;
+
 
     Menu menuAddTransaction;
     Menu menuMain;

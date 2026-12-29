@@ -27,3 +27,8 @@ gtest_discover_tests(tests PROPERTIES LABELS unit TIMEOUT 30)
 
 add_test(NAME gui_startup COMMAND main --smoke-test)
 set_tests_properties(gui_startup PROPERTIES LABELS gui TIMEOUT 20)
+
+add_executable(form_tests test_Forms.cpp)
+target_link_libraries(form_tests PRIVATE GUI)
+add_test(NAME transaction_forms COMMAND form_tests --screenshots)
+set_tests_properties(transaction_forms PROPERTIES LABELS gui TIMEOUT 20)

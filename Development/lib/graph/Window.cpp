@@ -8,6 +8,7 @@ namespace Graph_lib
     w{ ww },
     h{ hh }
   {
+    copy_label(title.c_str());
     init();
   }
 
@@ -16,6 +17,7 @@ namespace Graph_lib
     w{ ww },
     h{ hh }
   {
+    copy_label(title.c_str());
     init();
   }
 

@@ -7,10 +7,11 @@ int main(int argc, char** argv)
 {
   try
   {
+    Fl::scheme("gtk+");
     const bool smoke_test = argc == 2 && std::string_view(argv[1]) == "--smoke-test";
     auto repository = std::make_shared<FinanceRepository>(smoke_test ? ":memory:" : "database.db");
     const std::string title = "Finance System";
-    Window_Main win(Point(100, 100), 600, 600, title, repository);
+    Window_Main win(Point(100, 100), Window_Main::initial_width, Window_Main::initial_height, title, repository);
     if (smoke_test)
     {
       if (!win.shown()) return 1;
