@@ -29,6 +29,4 @@ The links below point to the revisions recorded by this project. Check the corre
 | magic_enum | Git submodule | [MIT](https://github.com/Neargye/magic_enum/blob/41c916432bfc1a51560f9f165d52ed5c89d4932e/LICENSE) |
 | plog | Git submodule | [Mozilla Public License 2.0](https://github.com/SergiusTheBest/plog/blob/914e799d2b08d790f5d04d1c46928586b3a41250/LICENSE) |
 | sqlite_orm | Git submodule | [BSD 3-Clause](https://github.com/fnc12/sqlite_orm/blob/1ee0a8653fe57ed4d4f69b5a65839b1861c41d32/LICENSE) |
-| GoogleTest 1.10.0 | [Test build](Development/test/CMakeLists.txt) via CMake FetchContent | [BSD 3-Clause](https://github.com/google/googletest/blob/release-1.10.0/LICENSE) |
-
-The historical [Node.js manifest](package.json) and [lockfile](package-lock.json) refer to separately distributed packages. The C++ build does not use npm. See [build notes](BUILDING.md) for details.
+| GoogleTest 1.15.2 | [Test build](Development/test/CMakeLists.txt) via CMake FetchContent | [BSD 3-Clause](https://github.com/google/googletest/blob/v1.15.2/LICENSE) |

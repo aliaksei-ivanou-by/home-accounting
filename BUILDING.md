@@ -39,8 +39,11 @@ The application opens or creates `database.db` in its **working directory**. Use
 - CMake downloads GoogleTest 1.15.2 and verifies the archive SHA-256. To build only the application without GoogleTest, configure with `-DBUILD_TESTING=OFF` in a separate build directory.
 - [GitHub Actions](.github/workflows/ci.yml) builds and tests x64 Debug and Release on Windows. The GUI check covers startup and shutdown. Individual menus and transaction forms require separate testing.
 
-## Node.js dependencies
+## Security checks
 
-The root `package.json` and `package-lock.json` declare Sequelize and sqlite3 dependencies. The CMake application uses the SQLite C API and does not invoke npm. No first-party JavaScript entry point was found in the tracked project files outside `node_modules/`.
+GitHub scans C/C++ and workflow definitions with CodeQL. Dependency review
+checks pull requests for newly introduced vulnerable packages. Dependabot
+checks GitHub Actions for updates. See [SECURITY.md](SECURITY.md) for private reporting.
 
-Installed `node_modules/` files are excluded from Git. The manifests are retained to preserve the dependency record. Do not install Node.js packages merely to build the C++ application; if those dependencies are needed for historical tooling, review that tooling and use the lockfile rather than committing installed packages.
+The retired Node.js experiment is preserved in Git history at `a350a19`.
+The desktop application uses the bundled SQLite C API and requires no npm install.
