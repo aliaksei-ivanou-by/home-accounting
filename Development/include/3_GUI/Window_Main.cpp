@@ -7,19 +7,19 @@ Window_Main::Window_Main(
   const std::string& title,
   std::shared_ptr<FinanceRepository> ptrFinanceRepositoryForAdd):
   Window{ xy, w, h, title },
-  menuAddTransaction{ Point(0, 0), buttonSizeWidth / 3, buttonSizeHeight, Menu::horizontal, "figures" },
-  menuMain{ Point(0, buttonSizeHeight), buttonSizeWidth, buttonSizeHeight, Menu::vertical, "figures" },
-  menuStatistics{ Point(0, 250), buttonSizeWidth - 150, buttonSizeHeight, Menu::vertical, "figures" },
-  menuStatisticsText{ Point(buttonSizeWidth - 150, 250), buttonSizeWidth - 150, buttonSizeHeight, Menu::vertical, "figures" },
-  menuFooter{ Point(0, h - buttonSizeHeight), w / 7, buttonSizeHeight, Menu::horizontal, "figures" },
+  menuAddTransaction{ Point(14, 14), 180, 36, Menu::horizontal, "Transactions" },
+  menuMain{ Point(14, 66), 310, 30, Menu::vertical, "Navigation" },
+  menuStatistics{ Point(344, 66), 220, 36, Menu::vertical, "Statistics" },
+  menuStatisticsText{ Point(564, 66), 178, 36, Menu::vertical, "Values" },
+  menuFooter{ Point(14, h - 48), (w - 28) / 7, 34, Menu::horizontal, "Tools" },
   button_pushed(false),
-  buttonQuit(Point(x_max() - 70, 0), 70, 20, "Quit", cbQuit),
+  buttonQuit(Point(x_max() - 90, 14), 76, 36, "Quit", cbQuit),
   ptrFinanceRepository{ ptrFinanceRepositoryForAdd }
 {
   attach(buttonQuit);
-  menuAddTransaction.attach(new Button(Point(0, 0), 0, 0, "+ expense", cbMenuMainAddTransactionExpense));
-  menuAddTransaction.attach(new Button(Point(0, 0), 0, 0, "+ income", cbMenuMainAddTransactionIncome));
-  menuAddTransaction.attach(new Button(Point(0, 0), 0, 0, "+ transfer", cbMenuMainAddTransactionTransfer));
+  menuAddTransaction.attach(new Button(Point(0, 0), 0, 0, "+ Expense", cbMenuMainAddTransactionExpense));
+  menuAddTransaction.attach(new Button(Point(0, 0), 0, 0, "+ Income", cbMenuMainAddTransactionIncome));
+  menuAddTransaction.attach(new Button(Point(0, 0), 0, 0, "+ Transfer", cbMenuMainAddTransactionTransfer));
   attach(menuAddTransaction);
 
   menuMain.attach(new Button(Point(0, 0), 0, 0, "Transactions", cbMenuMainTransactions));
@@ -37,60 +37,40 @@ Window_Main::Window_Main(
   menuStatistics.attach(new Button(Point(0, 0), 0, 0, "Income This Month", cbMenuStatisticsIncomeThisMonth));
   attach(menuStatistics);
 
-  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Net Worth", cbMenuStatisticsTextNetWorth));
-  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Liabilities", cbMenuStatisticsTextLiabilities));
-  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Expenses Today", cbMenuStatisticsTextExpensesToday));
-  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Expenses This Month", cbMenuStatisticsTextExpensesThisMonth));
-  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Income This Month", cbMenuStatisticsTextIncomeThisMonth));
+  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Unavailable", cbMenuStatisticsTextNetWorth));
+  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Unavailable", cbMenuStatisticsTextLiabilities));
+  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Unavailable", cbMenuStatisticsTextExpensesToday));
+  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Unavailable", cbMenuStatisticsTextExpensesThisMonth));
+  menuStatisticsText.attach(new Button(Point(0, 0), 0, 0, "Unavailable", cbMenuStatisticsTextIncomeThisMonth));
   attach(menuStatisticsText);
 
   menuFooter.attach(new Button(Point(0, 0), 0, 0, "Add Account", cbMenuFooterAddAccount));
-  menuFooter.attach(new Button(Point(0, 0), 0, 0, "Add Account Group", cbMenuFooterAddAccountGroup));
+  menuFooter.attach(new Button(Point(0, 0), 0, 0, "New Group", cbMenuFooterAddAccountGroup));
   menuFooter.attach(new Button(Point(0, 0), 0, 0, "Add Budget", cbMenuFooterAddBudget));
   menuFooter.attach(new Button(Point(0, 0), 0, 0, "Import", cbMenuFooterImport));
-  menuFooter.attach(new Button(Point(0, 0), 0, 0, "Exporth", cbMenuFooterExport));
+  menuFooter.attach(new Button(Point(0, 0), 0, 0, "Export", cbMenuFooterExport));
   menuFooter.attach(new Button(Point(0, 0), 0, 0, "Settings", cbMenuFooterSettings));
   menuFooter.attach(new Button(Point(0, 0), 0, 0, "Help", cbMenuFooterHelp));
   attach(menuFooter);
 
-  Window_Main::menuStatisticsNetWorth();
-  Window_Main::menuStatisticsLiabilities();
-  Window_Main::menuStatisticsExpensesToday();
-  Window_Main::menuStatisticsExpensesThisMonth();
-  Window_Main::menuStatisticsIncomeThisMonth();
 }
 
 void Window_Main::menuMainAddTransactionExpense()
 {
   Window_AddTransactionExpense addTransactionExpense("Add Expense", ptrFinanceRepository);
   addTransactionExpense.wait_for_button();
-  Window_Main::menuStatisticsNetWorth();
-  Window_Main::menuStatisticsLiabilities();
-  Window_Main::menuStatisticsExpensesToday();
-  Window_Main::menuStatisticsExpensesThisMonth();
-  Window_Main::menuStatisticsIncomeThisMonth();
 }
 
 void Window_Main::menuMainAddTransactionIncome()
 {
   Window_AddTransactionIncome addTransactionIncome("Add Income", ptrFinanceRepository);
   addTransactionIncome.wait_for_button();
-  Window_Main::menuStatisticsNetWorth();
-  Window_Main::menuStatisticsLiabilities();
-  Window_Main::menuStatisticsExpensesToday();
-  Window_Main::menuStatisticsExpensesThisMonth();
-  Window_Main::menuStatisticsIncomeThisMonth();
 }
 
 void Window_Main::menuMainAddTransactionTransfer()
 {
   Window_AddTransactionTransfer addTransactionTransfer("Add Transfer", ptrFinanceRepository);
   addTransactionTransfer.wait_for_button();
-  Window_Main::menuStatisticsNetWorth();
-  Window_Main::menuStatisticsLiabilities();
-  Window_Main::menuStatisticsExpensesToday();
-  Window_Main::menuStatisticsExpensesThisMonth();
-  Window_Main::menuStatisticsIncomeThisMonth();
 }
 
 void Window_Main::menuMainTransactions()
@@ -118,37 +98,13 @@ void Window_Main::menuStatisticsLiabilities()
 {}
 
 void Window_Main::menuStatisticsExpensesToday()
-{
-  menuStatisticsText.selection[2].hide();
-  NUM sum = ptrFinanceRepository->SumExpensesToday();
-  std::ostringstream sumStream;
-  sumStream << std::fixed << std::setprecision(2) << sum;
-  std::string sumString = sumStream.str();
-  menuStatisticsText.selection[2].label = sumString;
-  menuStatisticsText.selection[2].show();
-}
+{}
 
 void Window_Main::menuStatisticsExpensesThisMonth()
-{
-  menuStatisticsText.selection[3].hide();
-  NUM sum = ptrFinanceRepository->SumExpensesThisMonth();
-  std::ostringstream sumStream;
-  sumStream << std::fixed << std::setprecision(2) << sum;
-  std::string sumString = sumStream.str();
-  menuStatisticsText.selection[3].label = sumString;
-  menuStatisticsText.selection[3].show();
-}
+{}
 
 void Window_Main::menuStatisticsIncomeThisMonth()
-{
-  menuStatisticsText.selection[4].hide();
-  NUM sum = ptrFinanceRepository->SumIncomesThisMonth();
-  std::ostringstream sumStream;
-  sumStream << std::fixed << std::setprecision(2) << sum;
-  std::string sumString = sumStream.str();
-  menuStatisticsText.selection[4].label = sumString;
-  menuStatisticsText.selection[4].show();
-}
+{}
 
 void Window_Main::menuStatisticsTextNetWorth()
 {}

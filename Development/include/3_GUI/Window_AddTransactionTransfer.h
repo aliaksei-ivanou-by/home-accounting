@@ -20,14 +20,14 @@ namespace Graph_lib
     Window_AddTransactionTransfer(
       const std::string& title,
       std::shared_ptr<FinanceRepository> ptrFinanceRepository,
-      Point xy = Point{ 150, 150 }, int w = 400, int h = 400);
+      Point xy = Point{ 150, 150 }, int w = 400, int h = 312);
     Button buttonOK;
     Button buttonCancel;
     bool wait_for_button();
     std::shared_ptr<FinanceRepository> ptrFinanceRepository;
   private:
-    int elementSizeWidth = 200;
-    int elementSizeHeight = 30;
+    int elementSizeWidth = 250;
+    int elementSizeHeight = 28;
 
     bool button_pushed;
 
