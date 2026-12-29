@@ -59,8 +59,14 @@ try
   Fl::scheme("gtk+");
   const bool save = argc == 2 && std::string_view(argv[1]) == "--screenshots";
   auto repo = std::make_shared<FinanceRepository>(":memory:");
-  repo->AddAccount(Account("Checking", 100.0));
-  repo->AddAccount(Account("Savings", 50.0));
+  const bool tutorial = argc == 2 && std::string_view(argv[1]) == "--tutorial";
+  if (!tutorial)
+  {
+    repo->AddAccount(Account("Checking", 100.0));
+    repo->AddAccount(Account("Savings", 50.0));
+  }
+  const double checking = tutorial ? 0.0 : 100.0;
+  const double savings = tutorial ? 0.0 : 50.0;
   if (save)
   {
     const std::string title = "Finance System";
@@ -69,43 +75,46 @@ try
     main_window.hide();
   }
   {
-    Window_AddTransactionExpense expense("Add Expense", repo);
-    submit(expense, {{"Account: ", "Checking"}, {"Amount: ", "12.50"},
-                     {"Description: ", "Lunch"}, {"Payee: ", "Corner Cafe"},
-                     {"Category: ", "Food"}, {"Comment: ", "Friday lunch"}, {"Tag: ", "Work"}},
-           save ? "expense.png" : nullptr);
-    require(repo->GetAccountAmount("Checking") == 87.5, "Incorrect expense balance");
-  }
-  {
     Window_AddTransactionIncome income("Add Income", repo);
     submit(income, {{"Account: ", "Checking"}, {"Amount: ", "75.00"},
                     {"Description: ", "Weekend workshop"}, {"Payee: ", "Studio"},
                     {"Category: ", "Teaching"}, {"Comment: ", "May class"}, {"Tag: ", "Freelance"}},
            save ? "income.png" : nullptr);
-    require(repo->GetAccountAmount("Checking") == 162.5, "Incorrect income balance");
+    require(repo->GetAccountAmount("Checking") == checking + 75.0, "Incorrect income balance");
+  }
+  {
+    Window_AddTransactionExpense expense("Add Expense", repo);
+    submit(expense, {{"Account: ", "Checking"}, {"Amount: ", "12.50"},
+                     {"Description: ", "Lunch"}, {"Payee: ", "Corner Cafe"},
+                     {"Category: ", "Food"}, {"Comment: ", "Friday lunch"}, {"Tag: ", "Work"}},
+           save ? "expense.png" : nullptr);
+    require(repo->GetAccountAmount("Checking") == checking + 62.5, "Incorrect expense balance");
   }
   {
     Window_AddTransactionTransfer transfer("Add Transfer", repo);
     std::map<std::string, const char*> fields{{"Account From: ", "Checking"}, {"Account To: ", "Savings"},
                       {"Amount: ", "40.00"}, {"Description: ", "Monthly savings"},
                       {"Category: ", "Transfer"}, {"Comment: ", "Reserve fund"}, {"Tag: ", "Savings"}};
-    for (const char* invalid : {"", "0", "-1", "nan", "inf", "12.5abc", "1e90"})
+    if (!tutorial)
     {
-      fields["Amount: "] = invalid;
-      submit(transfer, fields, nullptr, false);
+      for (const char* invalid : {"", "0", "-1", "nan", "inf", "12.5abc", "1e90"})
+      {
+        fields["Amount: "] = invalid;
+        submit(transfer, fields, nullptr, false);
+      }
+      fields["Amount: "] = "40.00";
+      for (const char* invalid : {" ", "Checking", " Checking "})
+      {
+        fields["Account To: "] = invalid;
+        submit(transfer, fields, nullptr, false);
+      }
+      require(repo->GetAccountAmount("Checking") == 162.5 &&
+              repo->GetAccountAmount("Savings") == 50, "Rejected transfer changed balances");
+      fields["Account To: "] = "Savings";
     }
-    fields["Amount: "] = "40.00";
-    for (const char* invalid : {" ", "Checking", " Checking "})
-    {
-      fields["Account To: "] = invalid;
-      submit(transfer, fields, nullptr, false);
-    }
-    require(repo->GetAccountAmount("Checking") == 162.5 &&
-            repo->GetAccountAmount("Savings") == 50, "Rejected transfer changed balances");
-    fields["Account To: "] = "Savings";
     submit(transfer, fields, save ? "transfer.png" : nullptr);
-    require(repo->GetAccountAmount("Checking") == 122.5, "Transfer must debit the source");
-    require(repo->GetAccountAmount("Savings") == 90.0, "Transfer must credit the destination");
+    require(repo->GetAccountAmount("Checking") == checking + 22.5, "Transfer must debit the source");
+    require(repo->GetAccountAmount("Savings") == savings + 40.0, "Transfer must credit the destination");
   }
   {
     Window_AddTransactionExpense expense("Cancel expense", repo);
