@@ -1,0 +1,9 @@
+{
+  "source": "aliaksei-ivanou-by/agent-rules",
+  "revision": "b13467c19390b829da17ca0c055bc505f6538516",
+  "files": {
+    ".agents/skills/plain-writing/SKILL.md": "27371b6da49b6aafa2e68da3b8c8ce91ee80f853a88d4fd56244f09b88607d46",
+    ".agents/skills/plain-writing/references/plain-language.md": "a2c6dbfa2ecd36cce074438a20046477c0c8bd1a400ce3ae6de03ea0316d99c2",
+    ".claude/skills/plain-writing/SKILL.md": "ed3a1a39ca8f35c3909d8c197c8be382e8101119c63a2b7a42eee92600fa9812"
+  }
+}
